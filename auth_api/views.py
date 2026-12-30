@@ -201,6 +201,9 @@ class ProfileView(View):
 
         if response and response.status_code == 200:
             user_data = response.json()
+            # A API devolve uma lista, mesmo quando é um usuário só
+            if isinstance(user_data, list):
+                user_data = user_data[0] if user_data else {}
             
             # Buscar estatísticas de tarefas
             if user_id and user_id not in ["temp_id", "unknown"]:
@@ -308,8 +311,18 @@ class ChangePasswordView(View):
             messages.error(request, "A nova senha deve ter pelo menos 8 caracteres")
             return redirect("profile")
 
-        # Nota: Verifique se a API tem endpoint para alterar senha
-        messages.info(request, "Alteração de senha via API ainda não implementada.")
+        response = APIService.change_password(
+            request.session.get("access_token"),
+            request.session.get("user_id"),
+            current_password,
+            new_password,
+        )
+        if response.status_code == 200:
+            messages.success(request, "Senha alterada com sucesso!")
+        else:
+            messages.error(
+                request, response.json().get("detail", "Erro ao alterar senha")
+            )
         return redirect("profile")
 
 

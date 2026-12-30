@@ -15,7 +15,7 @@ The project follows a two-app architecture: `auth_api` handles all authenticatio
 | Registration & Login | User creation and session-based authentication via email and password                        |
 | Task CRUD            | Create, edit, view, and delete tasks with title, description, due date, status, and priority |
 | Filtering            | Filter tasks by status (pending, in progress, completed) and priority (low, medium, high)    |
-| User Profile         | View task statistics, edit username/email, and delete the account                            |
+| User Profile         | View account info and task statistics, edit username/email, change password, and delete the account |
 | Session Management   | Authenticated session persists for 24 hours via Django session engine                        |
 | Responsive UI        | Bootstrap 5 layout adapted for desktop, tablet, and mobile                                   |
 
@@ -33,7 +33,7 @@ The project follows a two-app architecture: `auth_api` handles all authenticatio
 
 | Create task | User profile |
 | --- | --- |
-| ![Create task](docs/screenshots/cadastrar_tarefa.png) | ![User profile](docs/screenshots/perfil.png) |
+| ![Create task](docs/screenshots/cadastrar_tarefa.png) | ![User profile](docs/screenshots/perfil.jpg) |
 
 ---
 
@@ -50,6 +50,7 @@ The project follows a two-app architecture: `auth_api` handles all authenticatio
 | `/tasks/<id>/delete/`       | Deletes a task                                 |
 | `/profile/`                 | Profile and statistics                         |
 | `/profile/update/`          | Updates username and email                     |
+| `/profile/change-password/` | Changes the password                           |
 | `/profile/delete/`          | Deletes the account and its tasks              |
 | `/admin/`                   | Django admin                                   |
 
@@ -63,7 +64,7 @@ Each user only sees and changes their own tasks.
 ├── auth_api/                  # Authentication and user management app
 │   ├── services.py            # APIService — abstracts auth logic with local fallback
 │   ├── views.py               # Login, register, profile and account deletion
-│   └── tests.py               # Registration and login test
+│   └── tests.py               # Account tests
 ├── tasks/                     # Task domain app
 │   ├── models.py              # Task model (title, description, due_date, status, priority)
 │   ├── forms.py               # TaskForm with Bootstrap-compatible widgets
@@ -160,14 +161,12 @@ Access at `http://127.0.0.1:8000/`
 python manage.py test
 ```
 
-One test covers the main path: creating an account and logging in without an external API.
+The 6 tests cover registration and login without an external API, the data shown on the profile, changing the password and deleting the account with its tasks.
 
 ---
 
 ## Known Limitations
 
-- **Change password:** the form exists and validates the fields, but it does not save the new password yet.
-- **Profile page:** the username and email show up blank, although editing them works.
 - **Development settings:** `DEBUG` is on and the `SECRET_KEY` is in the repository. Replace both before publishing the project.
 
 ---

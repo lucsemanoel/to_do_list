@@ -13,7 +13,7 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 | Cadastro e Login        | Criação de usuário e autenticação por sessão via e-mail e senha                                           |
 | CRUD de Tarefas         | Criar, editar, visualizar e excluir tarefas com título, descrição, prazo, status e prioridade             |
 | Filtros                 | Filtrar tarefas por status (pendente, em progresso, concluída) e prioridade (baixa, média, alta)          |
-| Perfil do Usuário       | Ver estatísticas de tarefas, editar username/e-mail e excluir a conta                                     |
+| Perfil do Usuário       | Ver dados da conta e estatísticas de tarefas, editar username/e-mail, alterar a senha e excluir a conta   |
 | Gerenciamento de Sessão | Sessão autenticada persiste por 24 horas via engine de sessão do Django                                   |
 | UI Responsiva           | Layout Bootstrap 5 adaptado para desktop, tablet e mobile                                                 |
 
@@ -31,7 +31,7 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 
 | Cadastrar tarefa | Perfil do usuário |
 | --- | --- |
-| ![Cadastrar tarefa](docs/screenshots/cadastrar_tarefa.png) | ![Perfil do usuário](docs/screenshots/perfil.png) |
+| ![Cadastrar tarefa](docs/screenshots/cadastrar_tarefa.png) | ![Perfil do usuário](docs/screenshots/perfil.jpg) |
 
 ---
 
@@ -48,6 +48,7 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 | `/tasks/<id>/delete/`       | Exclui uma tarefa                               |
 | `/profile/`                 | Perfil e estatísticas                           |
 | `/profile/update/`          | Altera username e e-mail                        |
+| `/profile/change-password/` | Altera a senha                                  |
 | `/profile/delete/`          | Exclui a conta e as tarefas dela                |
 | `/admin/`                   | Admin do Django                                 |
 
@@ -61,7 +62,7 @@ Cada usuário só vê e altera as próprias tarefas.
 ├── auth_api/                  # App de autenticação e gerenciamento de usuários
 │   ├── services.py            # APIService — abstrai a lógica de auth com fallback local
 │   ├── views.py               # Login, cadastro, perfil e exclusão de conta
-│   └── tests.py               # Teste de cadastro e login
+│   └── tests.py               # Testes da conta
 ├── tasks/                     # App do domínio de tarefas
 │   ├── models.py              # Model Task (título, descrição, prazo, status, prioridade)
 │   ├── forms.py               # TaskForm com widgets compatíveis com Bootstrap
@@ -158,14 +159,12 @@ Acesse em `http://127.0.0.1:8000/`
 python manage.py test
 ```
 
-Um teste cobre o caminho principal: criar a conta e entrar sem depender de uma API externa.
+Os 6 testes cobrem cadastro e login sem depender de uma API externa, os dados mostrados no perfil, a troca de senha e a exclusão da conta com as tarefas dela.
 
 ---
 
 ## Limitações Conhecidas
 
-- **Alterar senha:** o formulário existe e valida os campos, mas ainda não grava a senha nova.
-- **Página de perfil:** o username e o e-mail aparecem em branco, embora a edição funcione.
 - **Configuração de desenvolvimento:** o `DEBUG` está ligado e a `SECRET_KEY` está no repositório. Troque os dois antes de publicar o projeto.
 
 ---

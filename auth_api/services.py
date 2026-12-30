@@ -108,6 +108,19 @@ class APIService:
         return DummyResponse(200, {"id": user.pk, "username": user.username, "email": user.email})
 
     @staticmethod
+    def change_password(access_token, user_id, current_password, new_password):
+        UserModel = get_user_model()
+        user = UserModel.objects.filter(pk=user_id).first()
+        if not user:
+            return DummyResponse(404, {"detail": "Usuário não encontrado"})
+        if not user.check_password(current_password):
+            return DummyResponse(400, {"detail": "A senha atual está incorreta"})
+
+        user.set_password(new_password)
+        user.save(update_fields=["password"])
+        return DummyResponse(200, {})
+
+    @staticmethod
     def delete_user(access_token, user_id):
         UserModel = get_user_model()
         try:
