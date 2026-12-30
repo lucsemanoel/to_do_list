@@ -1,8 +1,8 @@
 # To-Do List
 
-Aplicação web de gerenciamento de tarefas construída com Django, com autenticação baseada em sessão, CRUD completo de tarefas e gerenciamento de perfil de usuário.
+Aplicação web de gerenciamento de tarefas construída com Django, com login por sessão, CRUD completo de tarefas, filtros e página de perfil do usuário.
 
-O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica de autenticação e usuários através de uma camada de serviço, enquanto `tasks` gerencia o domínio de tarefas de forma independente. A autenticação é abstraída por uma classe `APIService` — projetada para funcionar localmente com um fallback `DummyResponse`, tornando o sistema completamente funcional sem dependências externas.
+O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica de autenticação e usuários através de uma camada de serviço, enquanto `tasks` gerencia o domínio de tarefas de forma independente. A autenticação fica atrás de uma classe `APIService`, que imita as respostas de uma API externa (`DummyResponse`), mas resolve tudo no banco local. Assim, o projeto roda sozinho.
 
 ---
 
@@ -13,7 +13,7 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 | Cadastro e Login        | Criação de usuário e autenticação por sessão via e-mail e senha                                           |
 | CRUD de Tarefas         | Criar, editar, visualizar e excluir tarefas com título, descrição, prazo, status e prioridade             |
 | Filtros                 | Filtrar tarefas por status (pendente, em progresso, concluída) e prioridade (baixa, média, alta)          |
-| Perfil do Usuário       | Visualizar dados da conta, estatísticas de tarefas, editar username/e-mail, alterar senha e excluir conta |
+| Perfil do Usuário       | Ver estatísticas de tarefas, editar username/e-mail e excluir a conta                                     |
 | Gerenciamento de Sessão | Sessão autenticada persiste por 24 horas via engine de sessão do Django                                   |
 | UI Responsiva           | Layout Bootstrap 5 adaptado para desktop, tablet e mobile                                                 |
 
@@ -21,23 +21,37 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 
 ## Screenshots
 
-**Login**
-![Login](docs/screenshots/login.png)
+| Login | Cadastro |
+| --- | --- |
+| ![Login](docs/screenshots/login.png) | ![Cadastro](docs/screenshots/registro.png) |
 
-**Cadastro**
-![Cadastro](docs/screenshots/registro.png)
+| Lista vazia | Lista com tarefas |
+| --- | --- |
+| ![Lista vazia](docs/screenshots/tela_inicial.png) | ![Lista com tarefas](docs/screenshots/tela_inicial_com_tarefa.png) |
 
-**Tela Inicial**
-![Tela Inicial](docs/screenshots/tela_inicial.png)
+| Cadastrar tarefa | Perfil do usuário |
+| --- | --- |
+| ![Cadastrar tarefa](docs/screenshots/cadastrar_tarefa.png) | ![Perfil do usuário](docs/screenshots/perfil.png) |
 
-**Lista com Tarefas**
-![Lista com Tarefas](docs/screenshots/tela_inicial_com_tarefa.png)
+---
 
-**Cadastrar Tarefa**
-![Cadastrar Tarefa](docs/screenshots/cadastrar_tarefa.png)
+## Rotas
 
-**Perfil do Usuário**
-![Perfil](docs/screenshots/perfil.png)
+| Rota                        | O que faz                                       |
+| --------------------------- | ----------------------------------------------- |
+| `/` e `/login/`             | Login                                           |
+| `/register/`                | Cadastro                                        |
+| `/logout/`                  | Encerra a sessão                                |
+| `/tasks/`                   | Lista de tarefas, com filtros `status` e `priority` |
+| `/tasks/new/`               | Cria uma tarefa                                 |
+| `/tasks/<id>/edit/`         | Edita uma tarefa                                |
+| `/tasks/<id>/delete/`       | Exclui uma tarefa                               |
+| `/profile/`                 | Perfil e estatísticas                           |
+| `/profile/update/`          | Altera username e e-mail                        |
+| `/profile/delete/`          | Exclui a conta e as tarefas dela                |
+| `/admin/`                   | Admin do Django                                 |
+
+Cada usuário só vê e altera as próprias tarefas.
 
 ---
 
@@ -46,7 +60,8 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 ```
 ├── auth_api/                  # App de autenticação e gerenciamento de usuários
 │   ├── services.py            # APIService — abstrai a lógica de auth com fallback local
-│   └── views.py               # Views de login, cadastro, perfil, senha e exclusão de conta
+│   ├── views.py               # Login, cadastro, perfil e exclusão de conta
+│   └── tests.py               # Teste de cadastro e login
 ├── tasks/                     # App do domínio de tarefas
 │   ├── models.py              # Model Task (título, descrição, prazo, status, prioridade)
 │   ├── forms.py               # TaskForm com widgets compatíveis com Bootstrap
@@ -72,7 +87,6 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 
 - Python 3.12
 - Django 5.2
-- Django REST Framework 3.16
 - django-crispy-forms + crispy-bootstrap5
 
 **Frontend**
@@ -96,7 +110,7 @@ O projeto segue uma arquitetura de dois apps: `auth_api` cuida de toda a lógica
 **1. Clonar o repositório**
 
 ```bash
-git clone https://github.com/luccaszzzz/to_do_list.git
+git clone https://github.com/lucsemanoel/to_do_list.git
 cd to_do_list
 ```
 
@@ -122,7 +136,7 @@ pip install -r requirements.txt
 python manage.py migrate
 ```
 
-**5. Criar um superusuário (opcional)**
+**5. Criar um superusuário (opcional, para o `/admin/`)**
 
 ```bash
 python manage.py createsuperuser
@@ -135,6 +149,24 @@ python manage.py runserver
 ```
 
 Acesse em `http://127.0.0.1:8000/`
+
+---
+
+## Testes
+
+```bash
+python manage.py test
+```
+
+Um teste cobre o caminho principal: criar a conta e entrar sem depender de uma API externa.
+
+---
+
+## Limitações Conhecidas
+
+- **Alterar senha:** o formulário existe e valida os campos, mas ainda não grava a senha nova.
+- **Página de perfil:** o username e o e-mail aparecem em branco, embora a edição funcione.
+- **Configuração de desenvolvimento:** o `DEBUG` está ligado e a `SECRET_KEY` está no repositório. Troque os dois antes de publicar o projeto.
 
 ---
 
